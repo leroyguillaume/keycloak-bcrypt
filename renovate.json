@@ -12,13 +12,19 @@
   "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
   "lockFileMaintenance": {
-    "enabled": true
+    "enabled": true,
+    "schedule": [
+      "on monday"
+    ]
   },
   "pre-commit": {
     "enabled": true
   },
   "labels": [
     "dependencies"
+  ],
+  "addLabels": [
+    "renovate"
   ],
   "packageRules": [
     {
