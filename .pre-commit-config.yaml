@@ -23,7 +23,7 @@ repos:
           - --strict
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: a76b92851fc9eede9f9bc4073eb55202f34eb0df  # frozen: 0.39.0
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
     hooks:
       - id: check-taskfile
 
@@ -43,7 +43,7 @@ repos:
       - id: shellcheck
 
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 3565c66f2d58f34041a13ebc6d4132c008e52a74  # frozen: 44.257.9
+    rev: fd15e68508449d3fb7e2e9e58775e17065db48ca  # frozen: 44.264.1
     hooks:
       - id: renovate-config-validator
         args:
