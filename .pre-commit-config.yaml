@@ -43,7 +43,7 @@ repos:
       - id: shellcheck
 
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 3565c66f2d58f34041a13ebc6d4132c008e52a74  # frozen: 44.257.9
+    rev: 2e8cd818ce7a87787b0131e44ca5985b68016501  # frozen: 45.12.1
     hooks:
       - id: renovate-config-validator
         args:
