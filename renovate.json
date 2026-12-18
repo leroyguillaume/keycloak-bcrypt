@@ -55,7 +55,7 @@
   ],
   "customManagers": [
     {
-      "description": "Keycloak image the integration tests run on, e.g. `keycloakImage=quay.io/keycloak/keycloak:26.8.2` in gradle.properties",
+      "description": "Keycloak image the integration tests run on, e.g. `keycloakImage=quay.io/keycloak/keycloak:26.8.3` in gradle.properties",
       "customType": "regex",
       "managerFilePatterns": [
         "/^gradle\\.properties$/"
