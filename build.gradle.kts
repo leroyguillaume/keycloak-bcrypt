@@ -107,6 +107,6 @@ tasks {
     }
 
     wrapper {
-        gradleVersion = "9.9.2"
+        gradleVersion = "v0.24.4"
     }
 }
