@@ -5,12 +5,10 @@
   ],
   "timezone": "Europe/Paris",
   "dependencyDashboard": {
-    "enabled": true,
-    "title": "Dependency dashboard"
+    "enabled": false
   },
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
-  "minimumReleaseAge": "3 days",
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
