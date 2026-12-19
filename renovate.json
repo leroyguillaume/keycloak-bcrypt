@@ -43,6 +43,13 @@
       "groupName": "keycloak"
     },
     {
+      "description": "Gradle wrapper bumps get a PR of their own: in a group, Renovate writes the group's version instead of Gradle's into the gradleVersion of build.gradle.kts",
+      "matchManagers": [
+        "gradle-wrapper"
+      ],
+      "groupName": "gradle"
+    },
+    {
       "description": "The provider compiles against the oldest Keycloak it supports: raising that floor drops support for older servers, a decision rather than a routine bump",
       "matchFileNames": [
         "gradle/libs.versions.toml"
