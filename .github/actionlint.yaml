@@ -1,0 +1,5 @@
+self-hosted-runner:
+  # A GitHub-hosted label actionlint 1.7.12 does not know yet; without it every
+  # job running on it is rejected: https://github.com/rhysd/actionlint/issues/682
+  labels:
+    - ubuntu-26.04
