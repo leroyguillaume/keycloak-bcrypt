@@ -3,16 +3,20 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/release.sh [--dry-run] <version>
+Usage: scripts/release.sh app (<version> | --major | --minor | --patch) [--dry-run]
 
 Bump the provider version in build.gradle.kts and the README, commit, create
 the annotated v<version> tag, then ask before pushing. Pushing the tag runs
 the release workflow, which publishes the jar and the image.
 
+--major, --minor and --patch increment the version in build.gradle.kts; a
+prerelease (1.8.0-rc1) is only cut with an explicit version.
+
 Examples:
-  scripts/release.sh 1.8.0
-  scripts/release.sh 1.8.0-rc1
-  scripts/release.sh --dry-run 1.8.0
+  scripts/release.sh app 1.8.0
+  scripts/release.sh app --minor
+  scripts/release.sh app 1.8.0-rc1
+  scripts/release.sh app --patch --dry-run
 USAGE
 }
 
@@ -21,8 +25,27 @@ die() {
   exit 1
 }
 
+usage_error() {
+  echo "error: $*" >&2
+  usage >&2
+  exit 1
+}
+
+[ $# -gt 0 ] || usage_error "missing the artefact to release"
+case "$1" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  app) ;;
+  chart) die "this repository has no chart: release app" ;;
+  *) usage_error "unknown artefact $1: expected app" ;;
+esac
+shift
+
 dry_run=false
 version=""
+bump=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help)
@@ -30,35 +53,52 @@ while [ $# -gt 0 ]; do
       exit 0
       ;;
     --dry-run) dry_run=true ;;
-    -*) die "unknown option $1" ;;
+    --major | --minor | --patch)
+      [ -z "$bump$version" ] || usage_error "give one version or one bump flag"
+      bump="${1#--}"
+      ;;
+    -*) usage_error "unknown option $1" ;;
     *)
-      [ -z "$version" ] || die "one version only"
+      [ -z "$bump$version" ] || usage_error "give one version or one bump flag"
       version="$1"
       ;;
   esac
   shift
 done
 
-[ -n "$version" ] || {
-  usage >&2
-  exit 1
-}
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || die "$version is not a semver version"
+[ -n "$bump$version" ] || usage_error "missing the version or bump flag"
 
 cd "$(git rev-parse --show-toplevel)"
 
+current="$(sed -n 's/^version = "\(.*\)"$/\1/p' build.gradle.kts)"
+[ -n "$current" ] || die "no version found in build.gradle.kts"
+
+if [ -n "$bump" ]; then
+  [[ "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] ||
+    die "build.gradle.kts is at ${current}, not a stable version: give the version to release"
+  major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+  case "$bump" in
+    major) version="$((major + 1)).0.0" ;;
+    minor) version="${major}.$((minor + 1)).0" ;;
+    patch) version="${major}.${minor}.$((patch + 1))" ;;
+  esac
+fi
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || die "$version is not a semver version"
+
 branch="master"
 tag="v${version}"
-current="$(sed -n 's/^version = "\(.*\)"$/\1/p' build.gradle.kts)"
 keycloak="$(sed -n 's/^ARG KEYCLOAK_IMAGE=[^:]*:\([^@]*\).*$/\1/p' Dockerfile)"
 stable=true
 [[ "$version" == *-* ]] && stable=false
 
 if $dry_run; then
-  echo "version: ${current} -> ${version}"
-  echo "commit:  release ${version}"
-  echo "tag:     ${tag}"
-  $stable && echo "README:  jar ${version}, image ${keycloak}_${version}"
+  echo "artefact: app"
+  echo "version:  ${current} -> ${version}"
+  echo "commit:   release ${version}"
+  echo "tag:      ${tag}"
+  if $stable; then
+    echo "README:   jar ${version}, image ${keycloak}_${version}"
+  fi
   exit 0
 fi
 

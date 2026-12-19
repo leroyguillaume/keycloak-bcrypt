@@ -107,10 +107,11 @@ A Keycloak bump needs no provider release: merging Renovate's `keycloak` pull re
 
 ## Releasing
 
-[`scripts/release.sh`](scripts/release.sh) is the only supported way to cut a release: it sets the version in `build.gradle.kts` and the README, commits, tags `v<version>`, and asks before pushing. From an up-to-date `master`:
+[`scripts/release.sh`](scripts/release.sh) is the only supported way to cut a release: it sets the version in `build.gradle.kts` and the README, commits, tags `v<version>`, and asks before pushing. From an up-to-date `master`, with an explicit version or `--major`, `--minor` or `--patch` from the one in `build.gradle.kts`:
 
 ```bash
-task release -- 1.8.0
+task release -- app 1.8.0
+task release -- app --minor
 ```
 
-The tag runs `release.yaml`, which refuses a tag that disagrees with `build.gradle.kts`. A pre-release (`1.8.0-rc1`) publishes the image only, with no GitHub release.
+The tag runs `release.yaml`, which refuses a tag that disagrees with `build.gradle.kts`. A pre-release (`1.8.0-rc1`), always cut with an explicit version, publishes the image only, with no GitHub release.
